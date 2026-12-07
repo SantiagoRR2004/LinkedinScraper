@@ -109,6 +109,7 @@ def reverseImageMapping() -> dict[str, str]:
         for imageUrl in profile["imageUrls"]
     ]
     counts = Counter(url for url in imageUrls if url)
+    nExpired = 0
 
     for profile in allProfiles.values():
         urls = profile["imageUrls"]
@@ -122,7 +123,7 @@ def reverseImageMapping() -> dict[str, str]:
 
             # Delete if the timestamp is in the past
             if timestamp is not None and int(timestamp) < int(time.time()):
-                print(f"{profile['name']} has an expired image URL")
+                nExpired += 1
                 continue
 
             # Delete if the URL is a duplicate
@@ -133,6 +134,9 @@ def reverseImageMapping() -> dict[str, str]:
             validUrls.append(url)
 
         profile["imageUrls"] = validUrls
+
+    if nExpired > 0:
+        print(f"Removed {nExpired} expired image URLs from profiles")
 
     fileUtils.saveProfiles(allProfiles)
 
