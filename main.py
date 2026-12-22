@@ -7,4 +7,5 @@ if __name__ == "__main__":
     linkedinScraper.obtainGrowingNetwork(driver)
     linkedinScraper.obtainInvitations(driver)
     linkedinScraper.scrapeMainProfiles(driver)
+    driver = driverUtils.createDriver()
     linkedinScraper.obtainInterpersonalConnections(driver)
