@@ -1,5 +1,6 @@
 from selenium import webdriver
 from bs4 import BeautifulSoup
+import driverUtils
 import linkedinHtml
 import fileUtils
 import random
@@ -147,9 +148,12 @@ def scrapeMainProfiles(driver: webdriver.Chrome) -> dict[str, dict]:
         soup = BeautifulSoup(driver.page_source, "html.parser")
 
         personData.update(linkedinHtml.scrapeMainProfile(soup, person))
-        fileUtils.waitRandomTime()
-
         connectionsData[person] = personData
+
+        if random.random() < 0.1:
+            driver = driverUtils.createDriver()
+        else:
+            fileUtils.waitRandomTime()
 
     return connectionsData
 
@@ -315,7 +319,11 @@ def obtainInterpersonalFirst(driver: webdriver.Chrome) -> None:
 
             nConnections = len(foundConnections)
             page += 1
-            fileUtils.waitRandomTime()
+
+            if random.random() < 0.1:
+                driver = driverUtils.createDriver()
+            else:
+                fileUtils.waitRandomTime()
 
 
 def obtainInterpersonalSecond(driver: webdriver.Chrome) -> None:
@@ -399,7 +407,11 @@ def obtainInterpersonalSecond(driver: webdriver.Chrome) -> None:
 
             nConnections = len(foundConnections)
             page += 1
-            fileUtils.waitRandomTime()
+
+            if random.random() < 0.1:
+                driver = driverUtils.createDriver()
+            else:
+                fileUtils.waitRandomTime()
 
 
 def obtainInterpersonalConnections(driver: webdriver.Chrome) -> None:
@@ -414,4 +426,5 @@ def obtainInterpersonalConnections(driver: webdriver.Chrome) -> None:
         - None
     """
     obtainInterpersonalFirst(driver)
+    driver = driverUtils.createDriver()
     obtainInterpersonalSecond(driver)

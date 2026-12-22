@@ -8,6 +8,8 @@ import json
 import time
 import os
 
+browserProcess = None
+
 
 def ignoreChromeSingletons(directory: str, names: list[str]) -> list[str]:
     """
@@ -36,8 +38,17 @@ def endProcess(process: subprocess.Popen) -> None:
     if process.poll() is not None:
         return
 
-    # Step 1: Send a SIGINT (interrupt) signal to the entire process group
-    os.killpg(os.getpgid(process.pid), signal.SIGINT)
+    try:
+        # Request graceful termination
+        process.terminate()
+
+        # Wait up to 5 seconds
+        process.wait(timeout=5)
+
+    except subprocess.TimeoutExpired:
+        # Force termination if it doesn't exit
+        process.kill()
+        process.wait(timeout=5)
 
     # Step 2: Wait for the process to finish
     process.wait()
@@ -56,6 +67,11 @@ def createDriver() -> webdriver.Chrome:
     Returns:
         - webdriver.Chrome: A Selenium WebDriver instance for Chrome.
     """
+    global browserProcess
+
+    if browserProcess is not None:
+        endProcess(browserProcess)
+
     src = os.path.expanduser("~/.config/google-chrome")
     dst = os.path.expanduser("~/.config/google-chrome-debug")
 
@@ -91,7 +107,7 @@ def createDriver() -> webdriver.Chrome:
 
     # Check that the browser has a remote debugging port open
     output = subprocess.check_output(
-        f"curl http://127.0.0.1:9222/json/version", shell=True
+        ["curl", "--silent", "--show-error", "http://127.0.0.1:9222/json/version"]
     )
     json.loads(output.decode("utf-8"))
 
